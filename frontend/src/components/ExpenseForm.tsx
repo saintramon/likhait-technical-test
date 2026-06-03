@@ -2,7 +2,7 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Category, ExpenseFormData } from "../types";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
@@ -14,6 +14,7 @@ interface ExpenseFormProps {
   onCancel?: () => void;
   onAddCategory: () => void;
   submitLabel?: string;
+  selectedCategory?: string;
 }
 
 export function ExpenseForm({
@@ -22,6 +23,7 @@ export function ExpenseForm({
   onSubmit,
   onCancel,
   onAddCategory,
+  selectedCategory,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
@@ -29,6 +31,12 @@ export function ExpenseForm({
       initialData,
       onSubmit,
     });
+
+  useEffect(() => {
+    if (selectedCategory) {
+      handleChange("category", selectedCategory);
+    }
+  }, [selectedCategory]);
 
   const formStyle: React.CSSProperties = {
     display: "flex",

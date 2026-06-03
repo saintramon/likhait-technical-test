@@ -18,6 +18,7 @@ const HistoryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -116,9 +117,12 @@ const HistoryPage: React.FC = () => {
 
       const category = await createCategory(name);
 
+      setSelectedCategory(category.name);
+
       setAvailableCategories((prev) =>
       [...prev, category].sort((a, b) => a.name.localeCompare(b.name)),
       );
+
       setNewCategoryName("");
       setIsCategoryModalOpen(false);
     } catch (error) {
@@ -242,6 +246,7 @@ const HistoryPage: React.FC = () => {
           onSubmit={handleAddExpense}
           onCancel={() => setIsModalOpen(false)}
           onAddCategory={() => setIsCategoryModalOpen(true)}
+          selectedCategory={selectedCategory}
         />
       </Modal>
 
