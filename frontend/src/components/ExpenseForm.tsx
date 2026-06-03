@@ -2,23 +2,28 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
-import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
+import React, { useEffect } from "react";
+import { Category, ExpenseFormData } from "../types";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
+  categories: Category[];
   onSubmit: (data: ExpenseFormData) => Promise<void>;
   onCancel?: () => void;
+  onAddCategory: () => void;
   submitLabel?: string;
+  selectedCategory?: string;
 }
 
 export function ExpenseForm({
   initialData,
+  categories,
   onSubmit,
   onCancel,
+  onAddCategory,
+  selectedCategory,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
@@ -26,6 +31,12 @@ export function ExpenseForm({
       initialData,
       onSubmit,
     });
+
+  useEffect(() => {
+    if (selectedCategory) {
+      handleChange("category", selectedCategory);
+    }
+  }, [selectedCategory]);
 
   const formStyle: React.CSSProperties = {
     display: "flex",
@@ -39,9 +50,9 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
+  const categoryOptions = categories.map((category) => ({
+    value: category.name,
+    label: category.name,
   }));
 
   return (
@@ -68,16 +79,30 @@ export function ExpenseForm({
         fullWidth
         required
       />
+      
+    <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
+      <div style={{ flex: 1 }}>
+        <SelectBox
+          label="Category"
+          options={categoryOptions}
+          value={formData.category}
+          onChange={(e) => handleChange("category", e.target.value)}
+          error={errors.category}
+          fullWidth
+          required
+        />
+        </div>
 
-      <SelectBox
-        label="Category"
-        options={categoryOptions}
-        value={formData.category}
-        onChange={(e) => handleChange("category", e.target.value)}
-        error={errors.category}
-        fullWidth
-        required
-      />
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={onAddCategory}
+        disabled={isSubmitting}
+      >
+        Add Category
+      </Button>
+    </div>
+      
 
       <TextField
         label="Date"
