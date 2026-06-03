@@ -12,6 +12,7 @@ interface ExpenseFormProps {
   categories: Category[];
   onSubmit: (data: ExpenseFormData) => Promise<void>;
   onCancel?: () => void;
+  onAddCategory: () => void;
   submitLabel?: string;
 }
 
@@ -20,6 +21,7 @@ export function ExpenseForm({
   categories,
   onSubmit,
   onCancel,
+  onAddCategory,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
@@ -69,16 +71,30 @@ export function ExpenseForm({
         fullWidth
         required
       />
+      
+    <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
+      <div style={{ flex: 1 }}>
+        <SelectBox
+          label="Category"
+          options={categoryOptions}
+          value={formData.category}
+          onChange={(e) => handleChange("category", e.target.value)}
+          error={errors.category}
+          fullWidth
+          required
+        />
+        </div>
 
-      <SelectBox
-        label="Category"
-        options={categoryOptions}
-        value={formData.category}
-        onChange={(e) => handleChange("category", e.target.value)}
-        error={errors.category}
-        fullWidth
-        required
-      />
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={onAddCategory}
+        disabled={isSubmitting}
+      >
+        Add Category
+      </Button>
+    </div>
+      
 
       <TextField
         label="Date"
